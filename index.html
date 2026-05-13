@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🔐 Cifra de César | Aventura Criptográfica para Jovens Exploradores</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Evita seleção acidental, mas mantém texto editável */
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* painel principal estilo "tablet antigo" */
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fef7e0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,245,200,0.6) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 72px 72px 64px 64px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.4), inset 0 1px 4px rgba(255,255,200,0.8);
+            padding: 20px 25px 35px;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            margin: 0 0 5px 0;
+            font-size: 2.5rem;
+            text-align: center;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b2e1e, #b97f10);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 3px 3px 0 #ffd966;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 1.1rem;
+            background: #2c2b26aa;
+            background: #e9dbc3;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 20px;
+            padding: 8px 24px;
+            border-radius: 60px;
+            color: #4a2f1a;
+            font-weight: bold;
+            backdrop-filter: blur(2px);
+            box-shadow: inset 0 1px 3px #fff9e8, 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .row-explanation {
+            background: #fff2db;
+            border-radius: 48px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            border: 2px solid #ffcd94;
+            box-shadow: 0 8px 0 #d9b065;
+        }
+
+        .explain-text {
+            font-size: 1.1rem;
+            line-height: 1.4;
+            color: #2d281c;
+            font-weight: 500;
+        }
+
+        .explain-text strong {
+            background: #ffdd99;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+
+        .cipher-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 260px;
+            background: #ffffffdd;
+            backdrop-filter: blur(2px);
+            background: #fffaf2;
+            border-radius: 48px;
+            padding: 20px 20px;
+            box-shadow: 0 15px 20px rgba(0,0,0,0.1), inset 0 1px 0 #fff9e0;
+            border: 1px solid #f3d9a4;
+        }
+
+        .card h3 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #6b3f00;
+            border-left: 10px solid #f5b042;
+            padding-left: 18px;
+        }
+
+        textarea, input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1.2rem;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            border: 3px solid #e7c68e;
+            border-radius: 36px;
+            background: #fffff2;
+            resize: vertical;
+            outline: none;
+            transition: 0.1s linear;
+            font-weight: bold;
+            color: #2c3e2f;
+        }
+
+        textarea:focus, input:focus {
+            border-color: #f5a623;
+            box-shadow: 0 0 0 3px #ffe2a4;
+        }
+
+        .slider-area {
+            margin: 20px 0 10px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #aa6f20;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: #ffe0b5;
+            border-radius: 20px;
+            height: 12px;
+            border: none;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            background: #f39c12;
+            border-radius: 50%;
+            border: 2px solid #f7dc8c;
+            cursor: pointer;
+            box-shadow: 0 2px 8px black;
+        }
+
+        .chave-valor {
+            text-align: center;
+            font-size: 2rem;
+            font-family: monospace;
+            font-weight: bold;
+            background: #f2e1be;
+            border-radius: 60px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 18px;
+            justify-content: center;
+        }
+
+        .btn {
+            border: none;
+            background: #f6bc5c;
+            padding: 12px 22px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.1s linear;
+            color: #2d2b1c;
+            box-shadow: 0 5px 0 #9b5e1a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #9b5e1a;
+        }
+
+        .btn-secondary {
+            background: #9ba8b5;
+            box-shadow: 0 5px 0 #5a6572;
+            color: white;
+        }
+
+        .game-zone {
+            background: #ded1b0;
+            border-radius: 50px;
+            padding: 20px;
+            margin-top: 10px;
+            background: #efe1c1;
+            box-shadow: inset 0 0 0 3px #fff2dc, 0 8px 18px rgba(0,0,0,0.2);
+        }
+
+        .challenge-box {
+            background: #2b2b26;
+            border-radius: 40px;
+            padding: 20px;
+            color: #fae67a;
+            font-family: monospace;
+            font-size: 1.6rem;
+            text-align: center;
+            letter-spacing: 2px;
+            word-break: break-word;
+            margin-bottom: 20px;
+        }
+
+        .flex-challenge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .guess-area {
+            flex: 2;
+            background: #f9efdb;
+            border-radius: 36px;
+            padding: 18px;
+        }
+
+        .feedback {
+            flex: 1;
+            background: #ffe2b5;
+            border-radius: 36px;
+            padding: 18px;
+            font-weight: bold;
+        }
+
+        .score-area {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #c7a86b40;
+            border-radius: 60px;
+            padding: 8px 20px;
+            font-weight: bold;
+        }
+
+        .badge {
+            background: gold;
+            border-radius: 30px;
+            padding: 6px 15px;
+        }
+
+        @media (max-width: 700px) {
+            .game-container {
+                padding: 15px;
+            }
+            h1 { font-size: 1.8rem; }
+            .challenge-box { font-size: 1.1rem; }
+        }
+
+        .glow {
+            animation: pulse 0.4s ease-in-out;
+        }
+        @keyframes pulse {
+            0% { text-shadow: 0 0 0 white; background-color: #ffeecc; }
+            100% { text-shadow: 0 0 0px; background-color: transparent; }
+        }
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            margin-top: 28px;
+            color: #c5a15b;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>✨ Cifra de César ✨</h1>
+    <div style="text-align: center;"><span class="sub">📜 O primeiro código secreto da história! 📜</span></div>
+
+    <div class="row-explanation">
+        <div class="explain-text">
+            🏛️ <strong>Júlio César</strong> usava um truque genial: <strong>deslocar letras</strong> no alfabeto para enviar mensagens secretas!<br>
+            ➕ Por exemplo, com deslocamento <strong>3</strong>, a letra <strong>A</strong> vira <strong>D</strong>, <strong>B</strong> vira <strong>E</strong>... <br>
+            🎮 <strong>No jogo abaixo:</strong> você pode <strong>CODIFICAR</strong> e <strong>DECODIFICAR</strong> mensagens movendo o controle deslizante. Depois, tente resolver os <strong>desafios secretos</strong> e ganhe pontos!
+        </div>
+    </div>
+
+    <!-- Painel Interativo da Cifra -->
+    <div class="cipher-panel">
+        <div class="card">
+            <h3>✍️ Sua mensagem</h3>
+            <textarea id="plainText" rows="3" placeholder="Digite uma frase secreta... Ex: ATAQUE AO AMANHECER"></textarea>
+            <div class="slider-area">
+                <div class="slider-label">
+                    <span>🔁 Deslocamento (chave)</span>
+                    <span id="shiftValueDisplay">3</span>
+                </div>
+                <input type="range" id="shiftSlider" min="1" max="25" value="3" step="1">
+                <div class="chave-valor">🔑 CHAVE = <span id="shiftNumber">3</span></div>
+            </div>
+            <div class="button-group">
+                <button class="btn" id="encryptBtn">🔒 Cifrar ➕</button>
+                <button class="btn btn-secondary" id="decryptBtn">🔓 Decifrar ➖</button>
+                <button class="btn btn-secondary" id="clearBtn">🗑️ Limpar</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🕵️ Resultado Secreto</h3>
+            <textarea id="cipherText" rows="3" readonly placeholder="A mensagem cifrada aparecerá aqui..."></textarea>
+            <div style="margin-top: 20px; font-size: 0.9rem; background: #e9dabc; border-radius: 28px; padding: 10px; text-align: center;">
+                💡 Dica: deslize a chave e clique em Cifrar! Para decifrar, cole uma mensagem cifrada e use o mesmo deslocamento.
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA DE DESAFIO INTERATIVO / GAME -->
+    <div class="game-zone">
+        <div class="score-area">
+            <span>🏆 Pontos do Decifrador: <strong id="scoreValue">0</strong></span>
+            <span class="badge" id="challengeStatus">⭐ Desafio Ativo!</span>
+        </div>
+        <div style="font-weight: bold; margin-bottom: 12px;">🎯 MISSÃO: decifre a mensagem abaixo e digite o texto original!</div>
+        
+        <div class="flex-challenge">
+            <div class="guess-area">
+                <div class="challenge-box" id="challengeText">🔐 MSCJWFY NX FJJW? 🔐</div>
+                <input type="text" id="guessInput" placeholder="Digite sua resposta aqui ..." autocomplete="off">
+                <div class="button-group" style="margin-top: 18px; justify-content: space-between;">
+                    <button class="btn" id="submitGuessBtn">✨ Verificar Resposta ✨</button>
+                    <button class="btn btn-secondary" id="newChallengeBtn">🔄 Novo Desafio</button>
+                </div>
+            </div>
+            <div class="feedback" id="feedbackMsg">
+                💬 <span id="feedbackText">Clique em "Verificar" para decifrar o código!</span><br>
+                🧠 Dica: a chave pode ser de 1 a 25... Tente descobrir!
+            </div>
+        </div>
+        <div style="margin-top: 18px; text-align: center; font-size: 0.9rem;">
+            🎲 O jogo gera frases aleatórias cifradas com chaves aleatórias. Use o painel de cima para testar deslocamentos e decifrar o desafio.
+        </div>
+    </div>
+    <footer>⚡ Cifra de César - rodando só com letras A-Z (mantém espaços, pontuação). Divirta-se sendo um espião da antiguidade! ⚡</footer>
+</div>
+
+<script>
+    // --- CONSTANTES E UTILITÁRIOS DA CIFRA DE CÉSAR (apenas A-Z, preserve outros caracteres) ---
+    function caesarCipher(text, shift) {
+        // shift normalizado entre 0-25 (positivo)
+        let normShift = ((shift % 26) + 26) % 26;
+        if (normShift === 0) return text;
+        
+        return text.split('').map(ch => {
+            const code = ch.charCodeAt(0);
+            // Maiúsculas A-Z (65-90)
+            if (code >= 65 && code <= 90) {
+                let shifted = ((code - 65 + normShift) % 26) + 65;
+                return String.fromCharCode(shifted);
+            }
+            // Minúsculas a-z (97-122) -> mantemos coerência convertendo para maiúsculas na saída? 
+            // Mas para manter legibilidade, vamos preservar caixa. Para jogo didático: transformamos minúsculas em maiúsculas na cifra? 
+            // Porém para demonstração melhor, faremos o shift mantendo o case, mas no desafio sugerimos tudo maiúsculo para simplicidade.
+            else if (code >= 97 && code <= 122) {
+                let shifted = ((code - 97 + normShift) % 26) + 97;
+                return String.fromCharCode(shifted);
+            }
+            else {
+                return ch; // espaços, pontuação, números permanecem
+            }
+        }).join('');
+    }
+
+    // Função de decifrar é o mesmo que cifrar com shift negativo
+    function caesarDecipher(text, shift) {
+        return caesarCipher(text, -shift);
+    }
+
+    // Elementos DOM do painel interativo
+    const plainInput = document.getElementById('plainText');
+    const cipherOutput = document.getElementById('cipherText');
+    const shiftSlider = document.getElementById('shiftSlider');
+    const shiftValueDisplay = document.getElementById('shiftValueDisplay');
+    const shiftNumberSpan = document.getElementById('shiftNumber');
+    const encryptBtn = document.getElementById('encryptBtn');
+    const decryptBtn = document.getElementById('decryptBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    let currentShift = 3;
+
+    function updateShiftUI() {
+        shiftValueDisplay.innerText = currentShift;
+        shiftNumberSpan.innerText = currentShift;
+        shiftSlider.value = currentShift;
+    }
+
+    shiftSlider.addEventListener('input', (e) => {
+        currentShift = parseInt(e.target.value, 10);
+        updateShiftUI();
+        // Opcional: não aplicamos automático para não confundir, mas ficará visível
+    });
+
+    function performEncrypt() {
+        let text = plainInput.value;
+        let encrypted = caesarCipher(text, currentShift);
+        cipherOutput.value = encrypted;
+        // feedback visual
+        animateFlash(cipherOutput);
+    }
+
+    function performDecrypt() {
+        let text = cipherOutput.value;
+        if (text.trim() === "") {
+            // se vazio, tenta pegar do plain? melhor pegar do texto cifrado ativo.
+            if(plainInput.value.trim() !== "") {
+                text = plainInput.value;
+            } else {
+                cipherOutput.value = "⚠️ Cole ou digite algo no campo Resultado para decifrar!";
+                return;
+            }
+        }
+        let decrypted = caesarDecipher(text, currentShift);
+        plainInput.value = decrypted;
+        animateFlash(plainInput);
+    }
+
+    function clearFields() {
+        plainInput.value = "";
+        cipherOutput.value = "";
+        animateFlash(plainInput);
+    }
+
+    function animateFlash(element) {
+        element.classList.add('glow');
+        setTimeout(() => element.classList.remove('glow'), 300);
+    }
+
+    encryptBtn.addEventListener('click', performEncrypt);
+    decryptBtn.addEventListener('click', performDecrypt);
+    clearBtn.addEventListener('click', clearFields);
+
+    // ---- JOGO DE DESAFIO: FRASES ALEATÓRIAS CIFRADAS E PONTUAÇÃO ----
+    // Banco de frases temáticas (originais em português)
+    const frasesOriginais = [
+        "JULIO CESAR INVENTOU A CIFRA",
+        "ESPIONAGEM E DIVERSÃO",
+        "DESVENDANDO CODIGOS ANTIGOS",
+        "HISTORIA SECRETA DA CRIPTOGRAFIA",
+        "ROMA ANTIGA TINHA SEGREDOS",
+        "ATACAR AO AMANHECER",
+        "MENSAGEM OCULTA NOS DESERTOS",
+        "CIFRA DE CESAR E PODEROSA",
+        "PROGRAMAÇAO É LEGAL",
+        "VOCE DESCOBRIU O SEGREDO",
+        "PARABENS JOVEM DECIFRADOR",
+        "A CHAVE DO TESOURO É 7"
+    ];
+    
+    // Estado do desafio atual
+    let currentChallenge = {
+        originalText: "",
+        cipherText: "",
+        shiftKey: 0,
+    };
+    let playerScore = 0;
+    const scoreSpan = document.getElementById('scoreValue');
+    const challengeTextDiv = document.getElementById('challengeText');
+    const guessInputField = document.getElementById('guessInput');
+    const feedbackTextSpan = document.getElementById('feedbackText');
+    const submitBtn = document.getElementById('submitGuessBtn');
+    const newChallengeBtn = document.getElementById('newChallengeBtn');
+    const challengeStatusSpan = document.getElementById('challengeStatus');
+
+    // Função para gerar um novo desafio aleatório (escolhe frase e chave aleatória)
+    function generateNewChallenge() {
+        // Escolhe frase aleatória
+        const randomIndex = Math.floor(Math.random() * frasesOriginais.length);
+        let original = frasesOriginais[randomIndex];
+        // Gera chave aleatória entre 1 e 25
+        let shift = Math.floor(Math.random() * 25) + 1; // 1..25
+        // Cifra a frase original com a chave (mantendo maiúsculas, nossa função preserva caixa, mas frases estão maiúsculas)
+        let encrypted = caesarCipher(original, shift);
+        
+        currentChallenge.originalText = original;
+        currentChallenge.cipherText = encrypted;
+        currentChallenge.shiftKey = shift;
+        
+        // Exibe o texto cifrado no elemento estilizado
+        challengeTextDiv.innerText = `🔐 ${encrypted} 🔐`;
+        // Limpa campo de input e feedback
+        guessInputField.value = "";
+        feedbackTextSpan.innerHTML = `🤔 Novo desafio! Use o painel da cifra acima para testar deslocamentos. Dica: A chave secreta é um número entre 1 e 25.`;
+        challengeStatusSpan.innerHTML = "⭐ Desafio Ativo! ⭐";
+        // Animação leve
+        challengeTextDiv.classList.add('glow');
+        setTimeout(() => challengeTextDiv.classList.remove('glow'), 500);
+    }
+    
+    // Função para verificar a resposta
+    function verifyGuess() {
+        let userAnswer = guessInputField.value.trim();
+        if (userAnswer === "") {
+            feedbackTextSpan.innerHTML = "❓ Escreva a frase original (decifrada) no campo acima! ❓";
+            return;
+        }
+        // Comparação case-insensitive, mas removendo espaços extras e pontuação? faremos equivalência exata após normalizar maiúsculo e eliminar espaços extras?
+        // Para tolerância, comparamos ignorando maiúsculas/minúsculas, removendo espaços duplos mas preservando conteúdo.
+        let normalizedUser = userAnswer.toUpperCase().replace(/\s+/g, ' ').trim();
+        let normalizedOriginal = currentChallenge.originalText.toUpperCase().replace(/\s+/g, ' ').trim();
+        
+        if (normalizedUser === normalizedOriginal) {
+            // Acertou!
+            playerScore += 10;
+            scoreSpan.innerText = playerScore;
+            feedbackTextSpan.innerHTML = `🎉🎉 PARABÉNS! Você decifrou corretamente! +10 pontos! 🎉🎉<br>🔑 A chave usada era ${currentChallenge.shiftKey}. Frase: "${currentChallenge.originalText}".`;
+            challengeStatusSpan.innerHTML = "🏅 DESAFIO CONCLUÍDO!";
+            // Dá um tempinho e gera novo desafio automaticamente? vamos esperar o jogador pedir novo, mas dá pra auto: opcional -> após 2 segundos novo? 
+            // Mas manter manual para controle. Porém feedback mostra sucesso.
+            // Deixa sugestão de clicar em "Novo Desafio"
+            // Além disso, marca o campo de entrada com destaque.
+            guessInputField.style.backgroundColor = "#c8e6d9";
+            setTimeout(() => guessInputField.style.backgroundColor = "", 800);
+            // Impede multiplas pontuações no mesmo desafio? Vamos evitar, mas ao clicar verificar novamente não deve pontuar duplicado. Se clicar de novo no mesmo desafio, não soma.
+            // vamos desabilitar o submit temporariamente? melhor apenas não somar se já foi concluído? Mas ao gerar novo desafio, reseta estado. 
+            // E vamos permitir que só pontue uma vez por desafio. Para isso, usamos flag?
+            if(currentChallenge.isCompleted) {
+                // não faz nada adicional
+            } else {
+                // Marcar como completado para não repetir pontuação no mesmo desafio
+                currentChallenge.isCompleted = true;
+            }
+        } else {
+            feedbackTextSpan.innerHTML = `❌ Resposta errada! Você respondeu: "${userAnswer}". Tente novamente! Dica: Use o painel da cifra para testar combinações. 🔍 Lembre-se: a mensagem cifrada é: "${currentChallenge.cipherText}". Tente achar o deslocamento correto. ❌`;
+            challengeStatusSpan.innerHTML = "⚠️ Tente outra vez!";
+            guessInputField.style.backgroundColor = "#ffe0cc";
+            setTimeout(() => guessInputField.style.backgroundColor = "", 500);
+        }
+    }
+    
+    // Para evitar pontuação duplicada no mesmo desafio, adicionamos flag
+    function resetChallengeCompletion() {
+        currentChallenge.isCompleted = false;
+    }
+    
+    // Novo desafio manual (força reset)
+    function loadNewChallenge() {
+        generateNewChallenge();
+        resetChallengeCompletion();
+        // também limpa feedback para novo jogo
+        feedbackTextSpan.innerHTML = "🔄 Novo desafio gerado! Tente decifrar usando o painel da cifra. Boa sorte!";
+        challengeStatusSpan.innerHTML = "⭐ Desafio Ativo! ⭐";
+        guessInputField.value = "";
+    }
+    
+    // Adicionar eventos
+    submitBtn.addEventListener('click', () => {
+        // Verifica se o desafio atual já foi completado? Se sim, avisa para gerar novo.
+        if(currentChallenge.isCompleted) {
+            feedbackTextSpan.innerHTML = "🏁 Você já resolveu este desafio! Clique em 'Novo Desafio' para ganhar mais pontos! 🏁";
+            return;
+        }
+        verifyGuess();
+    });
+    
+    newChallengeBtn.addEventListener('click', () => {
+        loadNewChallenge();
+    });
+    
+    // Função extra: conectar o painel interativo com o desafio, permitindo que o estudante copie/cole a cifra. Porém a experiência é livre.
+    // Além disso, podemos oferecer botão mágico: "Enviar cifra do desafio para o decifrador"?
+    // Vamos criar um pequeno helper: clicar no texto do desafio copia para o campo "Resultado" e aplica decifragem?
+    // Será um recurso extra para facilitar teste, mas manter diversão.
+    challengeTextDiv.style.cursor = "pointer";
+    challengeTextDiv.title = "Clique para copiar o texto cifrado para o campo 'Resultado Secreto' e testar decifras!";
+    challengeTextDiv.addEventListener('click', () => {
+        let cipherChallenge = currentChallenge.cipherText;
+        if(cipherChallenge) {
+            cipherOutput.value = cipherChallenge;
+            // opcional: definir o shift atual não, mas deixar o aluno manipular
+            feedbackTextSpan.innerHTML = "✨ Texto cifrado copiado para o campo 'Resultado Secreto'! Use o painel deslizante e clique em 'Decifrar' para testar chaves! ✨";
+            animateFlash(cipherOutput);
+        }
+    });
+    
+    // Também permitir dica extra: mostrar deslocamento? não, a diversão é descobrir.
+    // Inicializar jogo
+    function initGame() {
+        // Gerar primeiro desafio
+        generateNewChallenge();
+        resetChallengeCompletion();
+        playerScore = 0;
+        scoreSpan.innerText = "0";
+        // Sincronizar slider e UI
+        currentShift = 3;
+        updateShiftUI();
+        plainInput.value = "";
+        cipherOutput.value = "";
+        // Exemplo de demonstração: colocar uma mensagem inicial
+        plainInput.value = "CRIPTOGRAFIA DIVERTIDA";
+        performEncrypt(); // mostra cifra com shift 3
+        feedbackTextSpan.innerHTML = "💡 Experimente mover o controle deslizante e clicar em Cifrar/Decifrar! Depois tente resolver o desafio acima. Clique no texto cifrado para copiá-lo!";
+    }
+    
+    initGame();
+</script>
+</body>
+</html>
